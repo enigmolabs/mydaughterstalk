@@ -8,6 +8,10 @@ export function RegistrationsTab({ registrations, password, onRefresh }: { regis
   const [q, setQ] = useState("");
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [doneId, setDoneId] = useState<string | null>(null);
+  const [errorId, setErrorId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const pendingCount = registrations.filter((r) => r.status === "PENDING").length;
   const verifiedCount = registrations.filter((r) => r.status === "VERIFIED").length;
   useEffect(() => {
@@ -38,16 +42,30 @@ export function RegistrationsTab({ registrations, password, onRefresh }: { regis
     const existing = codes[r.event_id];
     if (existing) return existing;
     const code = `MDT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-    // persist to the backend (Sheets) so the updates page can validate it
     createEventAccessCode({ eventId: r.event_id, code, label: r.attendee_name, password }).catch(() => {});
     setCodes((prev) => ({ ...prev, [r.event_id]: code }));
     return code;
   }
   async function verify(id: string) {
+    if (busyId) return;
     const r = registrations.find((x) => x.id === id);
-    await verifyRegistration(id, "VERIFIED", password);
-    if (r) ensureCode(r);
-    onRefresh();
+    if (!r) return;
+    setBusyId(id);
+    setErrorId(null);
+    setErrorMsg(null);
+    setDoneId(null);
+    try {
+      await verifyRegistration(id, "VERIFIED", password);
+      ensureCode(r);
+      setDoneId(id);
+      onRefresh();
+    } catch (err: any) {
+      setErrorId(id);
+      setErrorMsg(err.message || "Failed to verify payment");
+    } finally {
+      setBusyId(null);
+      window.setTimeout(() => setDoneId(null), 3000);
+    }
   }
   async function copy(text: string, id: string) {
     await navigator.clipboard.writeText(text);
@@ -66,28 +84,51 @@ export function RegistrationsTab({ registrations, password, onRefresh }: { regis
         ))}
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="rounded-[12px] border border-sand px-3 py-1 font-sans text-sm" />
       </div>
-       {list.map((r) => {
-        const code = r.status === "VERIFIED" ? ensureCode(r) : (codes[r.event_id] || "—");
+      {list.length === 0 && (
+        <div className="rounded-[22px] border border-sand bg-white p-10 text-center">
+          <p className="font-ui text-sm text-muted">No registrations found.</p>
+        </div>
+      )}
+      {list.map((r) => {
+        const code = r.status === "VERIFIED" ? (codes[r.event_id] || ensureCode(r)) : (codes[r.event_id] || "—");
+        const isVerified = r.status === "VERIFIED";
+        const isBusy = busyId === r.id;
+        const isDone = doneId === r.id;
+        const isError = errorId === r.id;
         const msg = `Hello ${r.payer_name}! Your registration for ${r.attendee_name} at My Daughter's Talk (${r.event_title}) is CONFIRMED. Your seat is booked. Verification code: ${code}. To view event updates, click "View Updates" on the event card and enter this code. We look forward to welcoming you!`;
         return (
-          <div key={r.id} className="rounded-[22px] border border-sand bg-white p-5">
-            <div className="flex items-center justify-between">
-              <span className="rounded-full bg-cream px-3 py-1 font-ui text-xs">{r.event_title}</span>
-              <span className={`rounded-full px-3 py-1 font-ui text-xs ${r.status === "PENDING" ? "bg-terracotta-soft text-terracotta-text" : "bg-plum/10 text-plum"}`}>{r.status}</span>
+          <div key={r.id} className={`rounded-[22px] border border-sand bg-white p-5 ${isVerified ? "bg-green-50 border-green-200" : ""}`}>
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <div>
+                <span className="rounded-full bg-cream px-3 py-1 font-ui text-xs">{r.event_title}</span>
+                <span className={`ml-2 rounded-full px-3 py-1 font-ui text-xs ${isVerified ? "bg-green-100 text-green-700" : "bg-terracotta-soft text-terracotta-text"}`}>{isVerified ? "Verified" : "Pending"}</span>
+              </div>
+              {isDone ? (
+                <span className="rounded-full bg-green-100 px-3 py-1 font-ui text-xs text-green-700">Confirmed ✓</span>
+              ) : null}
             </div>
             <div className="mt-3 rounded-xl bg-canvas p-3">
-              <p className="font-ui text-sm">Paid by: {r.payer_name} ({r.payer_phone})</p>
+              <p className="font-ui text-sm text-ink">Paid by: {r.payer_name}</p>
               <p className="font-mono text-lg font-bold text-ink">{r.mpesa_code}</p>
               <p className="font-sans text-xs text-muted">{formatRelativeTime(r.submitted_at)}</p>
             </div>
             <p className="mt-2 font-sans text-sm text-muted">Seat For: {r.attendee_name} • WhatsApp: {r.contact_whatsapp}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-2">
               {r.status === "PENDING" && (
-                <button onClick={() => verify(r.id)} className="rounded-full bg-plum px-4 py-2 font-ui text-xs text-white">{r.mpesa_code === "FREE_RSVP" ? "Confirm Seat" : "Verify Payment"}</button>
+                <>
+                  <button onClick={() => verify(r.id)} disabled={isBusy} className={`rounded-full px-4 py-2 font-ui text-xs ${isBusy ? "opacity-60 cursor-not-allowed" : "bg-plum text-white"}`}>{isBusy ? "Verifying…" : r.mpesa_code === "FREE_RSVP" ? "Confirm Seat" : "Verify Payment"}</button>
+                  {isError && <span className="font-sans text-xs text-red-600">{errorMsg || "Failed"}</span>}
+                </>
               )}
               <a href={buildWhatsAppUrl(r.contact_whatsapp || r.payer_phone, msg)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-sand px-4 py-2 font-ui text-xs text-plum">Send WhatsApp Confirmation</a>
               <button onClick={() => copy(msg, r.id)} className="rounded-full border border-sand px-4 py-2 font-ui text-xs text-plum">{copiedId === r.id ? "Copied" : "Copy Message"}</button>
             </div>
+            {isVerified && code !== "—" && (
+              <div className="mt-3 flex items-center gap-2 rounded-full bg-green-50 px-3 py-1.5">
+                <span className="text-[10px] text-green-600 font-bold">Code:</span>
+                <span className="font-mono text-xs text-green-700">{code}</span>
+              </div>
+            )}
           </div>
         );
       })}
