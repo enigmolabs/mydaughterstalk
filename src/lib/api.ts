@@ -238,12 +238,6 @@ async function call(action: string, payload?: unknown) {
       const params = new URLSearchParams({ action: "replyToFeedback", id: p.id, reply: p.reply });
       url = APPS_URL + "?" + params.toString();
       opts = { method: "GET" };
-    } else if (action === "registerEvent") {
-      const p = payload as Record<string, unknown>;
-      const params = new URLSearchParams({ action: "registerEvent" });
-      Object.entries(p).forEach(([k, v]) => params.append(k, String(v)));
-      url = APPS_URL + "?" + params.toString();
-      opts = { method: "GET" };
     } else {
       const body: Record<string, unknown> = { action, ...((payload as object) || {}) };
       const PUBLIC_ACTIONS = ["getBootstrapData", "getMyFeedback", "registerEvent", "submitFeedback", "replyToFeedback"];
