@@ -142,6 +142,8 @@ function doGet(e) {
   if (!e || !e.parameter) return json({ ok: true, hint: "Call with ?action=bootstrap" });
   if (e.parameter.action === "bootstrap") return json(publicBootstrap());
   if (e.parameter.action === "getMyFeedback") return json(getMyFeedback({ code: e.parameter.code }));
+  if (e.parameter.action === "submitFeedback") return json(submitFeedback({ authorName: e.parameter.authorName || "Anonymous", contact: e.parameter.contact || "", role: e.parameter.role || "Parent / Guardian", kind: e.parameter.kind || "REVIEW", message: e.parameter.message || "", clientIp: e.parameter.clientIp || "" }));
+  if (e.parameter.action === "replyToFeedback") return json(replyToFeedback({ id: e.parameter.id, reply: e.parameter.reply }));
   return json({ ok: true });
 }
 

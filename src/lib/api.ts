@@ -206,25 +206,43 @@ async function call(action: string, payload?: unknown) {
   try {
     const isBootstrap = action === "getBootstrapData";
     const isMyFeedback = action === "getMyFeedback";
+    const isSubmitFeedback = action === "submitFeedback";
+    const isReplyFeedback = action === "replyToFeedback";
     let url = APPS_URL;
     let opts: RequestInit;
     if (isBootstrap) {
-      // direct GET avoids the 302 redirect (faster + more reliable)
       url = APPS_URL + "?action=bootstrap";
       opts = { method: "GET" };
     } else if (isMyFeedback) {
-      // GET so we can read the response (no-cors POST returns opaque bodies)
       const code = (payload as { code?: string })?.code || "";
       url = APPS_URL + "?action=getMyFeedback&code=" + encodeURIComponent(String(code));
       opts = { method: "GET" };
-    } else if (action === "submitFeedback") {
-      // no-cors POST: we generate the code client-side, don't need to read the response
-      const body: Record<string, unknown> = { action, ...((payload as object) || {}) };
-      opts = { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, mode: "no-cors" as RequestMode, body: JSON.stringify(body) };
+    } else if (isSubmitFeedback) {
+      const p = payload as { authorName?: string; contact?: string; role?: string; kind?: string; message?: string; clientIp?: string; reference_code?: string };
+      const params = new URLSearchParams({ action: "submitFeedback" });
+      if (p.authorName) params.append("authorName", p.authorName);
+      if (p.contact) params.append("contact", p.contact);
+      if (p.role) params.append("role", p.role);
+      if (p.kind) params.append("kind", p.kind);
+      if (p.message) params.append("message", p.message);
+      if (p.clientIp) params.append("clientIp", p.clientIp);
+      if (p.reference_code) params.append("reference_code", p.reference_code);
+      url = APPS_URL + "?action=submitFeedback&" + params.toString();
+      opts = { method: "GET" };
+    } else if (isReplyFeedback) {
+      const p = payload as { id: string; reply: string };
+      const params = new URLSearchParams({ action: "replyToFeedback", id: p.id, reply: p.reply });
+      url = APPS_URL + "?" + params.toString();
+      opts = { method: "GET" };
+    } else if (action === "registerEvent") {
+      const p = payload as Record<string, unknown>;
+      const params = new URLSearchParams({ action: "registerEvent" });
+      Object.entries(p).forEach(([k, v]) => params.append(k, String(v)));
+      url = APPS_URL + "?" + params.toString();
+      opts = { method: "GET" };
     } else {
       const body: Record<string, unknown> = { action, ...((payload as object) || {}) };
-      // auto-attach the admin password for non-public actions (delete, update, etc.)
-      const PUBLIC_ACTIONS = ["getBootstrapData", "getMyFeedback", "registerEvent", "submitFeedback"];
+      const PUBLIC_ACTIONS = ["getBootstrapData", "getMyFeedback", "registerEvent", "submitFeedback", "replyToFeedback"];
       if (PUBLIC_ACTIONS.indexOf(action) === -1 && !body.password) {
         try { body.password = sessionStorage.getItem("mdt_admin_pw") || ""; } catch {}
       }
@@ -310,13 +328,10 @@ export async function addGalleryItem(payload: unknown) { return call("addGallery
 export async function deleteGalleryItem(id: string) { return call("deleteGalleryItem", { id }) ?? { success: true }; }
 export async function submitFeedback(payload: unknown) {
   const p: Record<string, unknown> = { ...((payload as object) || {}) };
-  // Generate the reference code client-side so we don't need to read the opaque
-  // no-cors response from Apps Script (GAS does not send CORS headers).
   if (!p.reference_code) {
     p.reference_code = "MDT-" + Math.random().toString(36).slice(2, 6).toUpperCase();
   }
-  const res: any = await call("submitFeedback", p) ?? { ok: true, id: p.id || "client", reference_code: p.reference_code };
-  // remember this browser's own feedback ids + reference codes so the Feedback Corner can show replies
+  const res = await call("submitFeedback", p);
   if (res && res.id) {
     try {
       const ids = JSON.parse(localStorage.getItem("mdt_my_feedback_ids") || "[]");
@@ -329,7 +344,7 @@ export async function submitFeedback(payload: unknown) {
       }
     } catch {}
   }
-  return res ?? { ok: true, success: true };
+  return res ?? { ok: true, id: p.id || "client", reference_code: p.reference_code };
 }
 export async function updateFeedbackStatus(id: string, status: string) { return call("updateFeedbackStatus", { id, status }); }
 export async function replyToFeedback(id: string, reply: string) { return call("replyToFeedback", { id, reply }); }
