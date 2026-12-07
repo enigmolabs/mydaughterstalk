@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FeedbackItem } from "../../types";
-import { updateFeedbackStatus, replyToFeedback } from "../../lib/api";
+import { updateFeedbackStatus, replyToFeedback, formatRelativeTime } from "../../lib/api";
 
 export function FeedbackTab({ feedback, onRefresh }: { feedback: FeedbackItem[]; onRefresh?: () => void }) {
   const [filter, setFilter] = useState("all");
@@ -60,6 +60,7 @@ export function FeedbackTab({ feedback, onRefresh }: { feedback: FeedbackItem[];
         <div key={f.id} className="rounded-[22px] border border-sand bg-white p-5">
           <p className="font-ui text-sm text-ink">{f.author_name} <span className="text-xs text-muted">({f.role})</span> {f.status === "PUBLISHED" && <span className="rounded-full bg-terracotta-soft px-2 py-0.5 font-ui text-xs text-terracotta-text">Published on Site</span>}</p>
           <p className="font-sans text-sm text-muted">{f.message}</p>
+          <p className="font-sans text-xs text-muted">{formatRelativeTime(f.created_at)}</p>
           {f.reply && <p className="font-ui text-xs text-plum">Reply: {f.reply}</p>}
           {replySentId === f.id && <p className="font-ui text-xs text-green-600 font-semibold">Replied! Delivered to the sender.</p>}
           {replyId === f.id && (

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PostItem } from "../../types";
-import { uploadImage, createPost, deletePost, resolveImageUrl } from "../../lib/api";
+import { uploadImage, createPost, deletePost, resolveImageUrl, formatRelativeTime } from "../../lib/api";
 import { ImageDropzone } from "./ImageDropzone";
 
 export function PostsTab({ posts, password, onRefresh }: { posts: PostItem[]; password: string; onRefresh: () => void }) {
@@ -78,9 +78,10 @@ export function PostsTab({ posts, password, onRefresh }: { posts: PostItem[]; pa
         {posts.map((p) => (
           <div key={p.id} className="rounded-[16px] border border-sand bg-white p-4 flex items-center justify-between gap-3">
             <div>
-              <span className="font-ui text-xs text-terracotta-text">{p.category}</span>
-              <p className="font-ui text-sm text-ink">{p.title}</p>
-              <p className="font-sans text-xs text-muted">{p.excerpt}</p>
+            <span className="font-ui text-xs text-terracotta-text">{p.category}</span>
+            <p className="font-ui text-sm text-ink">{p.title}</p>
+            <p className="font-sans text-xs text-muted">{p.excerpt}</p>
+            <p className="font-sans text-xs text-muted">{formatRelativeTime(p.published_at)}</p>
             </div>
             <div className="flex items-center gap-2">
               {deleteConfirm === p.id ? (

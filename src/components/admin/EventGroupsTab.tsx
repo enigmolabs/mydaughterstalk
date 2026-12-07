@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { EventItem, RegistrationItem, EventUpdate, EventAccessCode } from "../../types";
-import { verifyRegistration, createEventUpdate, deleteEventUpdate, createEventAccessCode, deleteEventAccessCode } from "../../lib/api";
+import { verifyRegistration, createEventUpdate, deleteEventUpdate, createEventAccessCode, deleteEventAccessCode, formatRelativeTime } from "../../lib/api";
 
 export function EventGroupsTab({ events, registrations, updates, accessCodes, password, onRefresh }: { events: EventItem[]; registrations: RegistrationItem[]; updates: EventUpdate[]; accessCodes: EventAccessCode[]; password: string; onRefresh: () => void }) {
   const [selected, setSelected] = useState(events[0]?.id || "");
@@ -104,6 +104,7 @@ export function EventGroupsTab({ events, registrations, updates, accessCodes, pa
           <div key={u.id} className="rounded-[16px] border border-sand bg-white p-4">
             <p className="font-ui text-sm text-ink">{u.title}</p>
             <p className="font-sans text-xs text-muted">{u.message}</p>
+            <p className="font-sans text-xs text-muted">{formatRelativeTime(u.created_at)}</p>
             <button onClick={() => del(u.id)} disabled={!!busy} className="text-xs text-plum disabled:opacity-60">Delete</button>
           </div>
         ))}

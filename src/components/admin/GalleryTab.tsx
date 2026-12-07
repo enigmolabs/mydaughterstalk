@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { uploadImage, addGalleryItem, deleteGalleryItem, resolveImageUrl } from "../../lib/api";
+import { uploadImage, addGalleryItem, deleteGalleryItem, resolveImageUrl, formatRelativeTime } from "../../lib/api";
 import type { GalleryItem } from "../../types";
 
 type Staged = { file: File; url: string };
@@ -98,8 +98,9 @@ export function GalleryTab({ gallery, password, onRefresh }: { gallery: GalleryI
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {gallery.map((g) => (
-          <div key={g.id} className="relative">
+          <div key={g.id} className="relative flex flex-col">
             <img src={resolveImageUrl(g.image_url)} alt={g.caption} className="rounded-xl border border-sand object-cover" />
+            <p className="font-sans text-xs text-muted mt-1">{formatRelativeTime(g.created_at)}</p>
             <button onClick={async () => { await remove(g.id); }} disabled={!!deletingId} className="absolute top-1 right-1 rounded-full bg-white/80 px-2 text-xs disabled:opacity-60">{deletingId === g.id ? "…" : "✕"}</button>
           </div>
         ))}

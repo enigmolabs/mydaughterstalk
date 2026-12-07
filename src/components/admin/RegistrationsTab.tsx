@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { RegistrationItem } from "../../types";
-import { verifyRegistration, getBootstrapData, createEventAccessCode } from "../../lib/api";
+import { verifyRegistration, getBootstrapData, createEventAccessCode, formatRelativeTime } from "../../lib/api";
 import { buildWhatsAppUrl } from "../../lib/phone";
 
 export function RegistrationsTab({ registrations, password, onRefresh }: { registrations: RegistrationItem[]; password: string; onRefresh: () => void }) {
@@ -78,6 +78,7 @@ export function RegistrationsTab({ registrations, password, onRefresh }: { regis
             <div className="mt-3 rounded-xl bg-canvas p-3">
               <p className="font-ui text-sm">Paid by: {r.payer_name} ({r.payer_phone})</p>
               <p className="font-mono text-lg font-bold text-ink">{r.mpesa_code}</p>
+              <p className="font-sans text-xs text-muted">{formatRelativeTime(r.submitted_at)}</p>
             </div>
             <p className="mt-2 font-sans text-sm text-muted">Seat For: {r.attendee_name} • WhatsApp: {r.contact_whatsapp}</p>
             <div className="mt-3 flex flex-wrap gap-2">
