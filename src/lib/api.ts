@@ -337,8 +337,8 @@ export async function toggleEventStatus(id: string, status: string, password?: s
 export async function createPost(payload: unknown) { return call("createPost", payload) ?? { success: true }; }
 export async function updateSettings(payload: Partial<DynamicSettings> & { password?: string }) { return call("updateSettings", payload) ?? { success: true }; }
 export function resetPreviewData() { localStorage.removeItem(STORE_KEY); }
-export async function addGalleryItem(payload: unknown) { return call("addGalleryItem", payload) ?? { success: true }; }
-export async function deleteGalleryItem(id: string) { return call("deleteGalleryItem", { id }) ?? { success: true }; }
+export async function addGalleryItem(payload: unknown) { return call("addGalleryItem", payload); }
+export async function deleteGalleryItem(id: string) { return call("deleteGalleryItem", { id }); }
 export async function submitFeedback(payload: unknown) {
   const p: Record<string, unknown> = { ...((payload as object) || {}) };
   if (!p.reference_code) {

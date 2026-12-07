@@ -13,15 +13,21 @@ export function GalleryTab({ gallery, password, onRefresh }: { gallery: GalleryI
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   async function stageFiles(files: FileList | null) {
     if (!files) return;
     setUploading(true);
+    setError(null);
     const newStaged: Staged[] = [];
     for (const file of Array.from(files)) {
       const res: any = await uploadImage(file);
-      const url = res?.url || URL.createObjectURL(file);
-      newStaged.push({ file, url });
+      if (!res?.url) {
+        setError("Image upload failed. Please try again.");
+        setUploading(false);
+        return;
+      }
+      newStaged.push({ file, url: res.url });
     }
     setStaged((prev) => [...prev, ...newStaged]);
     setUploading(false);
@@ -30,10 +36,17 @@ export function GalleryTab({ gallery, password, onRefresh }: { gallery: GalleryI
   async function publish() {
     if (uploading) return;
     setUploading(true);
+    setError(null);
     try {
       const n = staged.length;
+      let failed = 0;
       for (const s of staged) {
-        await addGalleryItem({ caption, location, imageUrl: resolveImageUrl(s.url), password });
+        const res = await addGalleryItem({ caption, location, imageUrl: resolveImageUrl(s.url), password });
+        if (!res) { failed += 1; }
+      }
+      if (failed > 0) {
+        setError(`${failed} photo${failed > 1 ? "s" : ""} failed to upload. Please try again.`);
+        return;
       }
       setStaged([]);
       setCaption("");
@@ -59,6 +72,7 @@ export function GalleryTab({ gallery, password, onRefresh }: { gallery: GalleryI
 
   return (
     <div className="space-y-6">
+      {error && <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700 font-semibold">{error}</div>}
       {done && <div className="rounded-xl bg-green-50 border border-green-200 p-3 text-sm text-green-700 font-semibold">{done}</div>}
       <div
         className={`rounded-[22px] border-2 border-dashed p-8 text-center cursor-pointer transition-colors ${dragging ? "border-plum bg-cream" : "border-plum/45 bg-canvas hover:border-plum hover:bg-cream/60"}`}
@@ -71,7 +85,7 @@ export function GalleryTab({ gallery, password, onRefresh }: { gallery: GalleryI
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-terracotta-soft text-terracotta">📷</div>
         <h3 className="font-heading text-lg text-ink">Tap or drag photos here to add to your collage</h3>
         <p className="mt-1 font-sans text-sm text-muted">Select one or multiple travel, event & behind-the-scenes photos (JPG, PNG, WebP)</p>
-        <button type="button" className="mt-4 rounded-full bg-plum px-6 py-2 font-ui text-sm text-white">Select Photos</button>
+          <button type="button" onClick={() => inputRef.current?.click()} className="mt-4 rounded-full bg-plum px-6 py-2 font-ui text-sm text-white">Select Photos</button>
       </div>
 
       {uploading && <p className="text-sm text-muted">Uploading...</p>}
