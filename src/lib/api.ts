@@ -250,7 +250,7 @@ async function call(action: string, payload?: unknown) {
       if (PUBLIC_ACTIONS.indexOf(action) === -1 && !body.password) {
         try { body.password = sessionStorage.getItem("mdt_admin_pw") || ""; } catch {}
       }
-      opts = { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, mode: "no-cors" as RequestMode, body: JSON.stringify(body) };
+      opts = { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) };
     }
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 12000);
