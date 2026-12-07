@@ -1,7 +1,7 @@
 import { defaultSettings, fallbackEvents, fallbackPosts, fallbackGallery, fallbackFeedback } from "../config/site-config";
 import type { DynamicSettings, EventItem, RegistrationItem, FeedbackItem } from "../types";
 
-const APPS_URL = import.meta.env.VITE_APPS_SCRIPT_URL as string | undefined;
+const APPS_URL = import.meta.env.VITE_APPS_SCRIPT_URL as string | undefined || "https://script.google.com/macros/s/AKfycbwoc451f3sbsK_CLS4BQxJ0F36sglgnb1DLyInxp0QKQKlf66icyctvczoje5JXIHSStg/exec";
 const STORE_KEY = "mdt_preview_v2";
 
 // In-memory cache for bootstrap data (avoids repeated slow Apps Script round-trips)
