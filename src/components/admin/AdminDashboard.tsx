@@ -11,10 +11,14 @@ import { GalleryTab } from "./GalleryTab";
 
 type Data = { settings: DynamicSettings; events: EventItem[]; posts: PostItem[]; registrations: RegistrationItem[]; gallery: GalleryItem[]; feedback: FeedbackItem[]; eventUpdates: any[]; eventAccessCodes: any[] };
 
-export function AdminDashboard({ data, password, onLogout }: { data: Data; password: string; onLogout: () => void }) {
+export function AdminDashboard({ data, password, onLogout, setLoaderStage }: { data: Data; password: string; onLogout: () => void; setLoaderStage: (stage: "show" | "exiting" | "gone") => void }) {
   const [tab, setTab] = useState("registrations");
   const [d, setD] = useState(data);
-  const refresh = async () => { const nd = await getAdminBootstrap(); if (nd) setD(nd as Data); };
+  const refresh = async () => {
+    setLoaderStage("show");
+    const nd = await getAdminBootstrap();
+    if (nd) { setD(nd as Data); setLoaderStage("exiting"); window.setTimeout(() => setLoaderStage("gone"), 500); }
+  };
   const pending = d.registrations.filter((r) => r.status === "PENDING").length;
   const tabs = [
     { id: "registrations", label: `Verify Payments (${pending})` },

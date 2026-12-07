@@ -3,14 +3,14 @@ import { getAdminBootstrap } from "../lib/api";
 import type { DynamicSettings, EventItem, PostItem, RegistrationItem, GalleryItem, FeedbackItem } from "../types";
 import { AdminDashboard } from "../components/admin/AdminDashboard";
 
-export function AdminPage() {
+export function AdminPage({ onDataReady, setLoaderStage }: { onDataReady: () => void; setLoaderStage: (stage: "show" | "exiting" | "gone") => void }) {
   const [authed, setAuthed] = useState(() => sessionStorage.getItem("mdt_admin_auth") === "1");
   const [password, setPassword] = useState(() => sessionStorage.getItem("mdt_admin_pw") || "");
   const [error, setError] = useState("");
   const [data, setData] = useState<{ settings: DynamicSettings; events: EventItem[]; posts: PostItem[]; registrations: RegistrationItem[]; gallery: GalleryItem[]; feedback: FeedbackItem[]; eventUpdates: any[]; eventAccessCodes: any[] } | null>(null);
 
   useEffect(() => {
-    if (authed) getAdminBootstrap().then((d: any) => setData(d || data)).catch(() => setError("Could not load data. Check the Apps Script URL and deployment access."));
+    if (authed) getAdminBootstrap().then((d: any) => { setData(d || data); onDataReady(); }).catch(() => setError("Could not load data. Check the Apps Script URL and deployment access."));
   }, [authed]);
 
   function login() {
@@ -45,5 +45,5 @@ export function AdminPage() {
     );
   }
   if (!data) return <div className="min-h-screen bg-canvas" />;
-  return <AdminDashboard data={data} password={password} onLogout={logout} />;
+  return <AdminDashboard data={data} password={password} onLogout={logout} setLoaderStage={setLoaderStage} />;
 }

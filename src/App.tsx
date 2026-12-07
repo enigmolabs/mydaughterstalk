@@ -18,7 +18,16 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  // When HomePage data is ready and loader is still showing, start exit
+  // Reset loader when navigating to a route that needs fresh data (home or admin)
+  useEffect(() => {
+    const isDataRoute = path === "" || path === "/" || path.startsWith("/admin");
+    if (isDataRoute && loaderStage === "gone") {
+      setDataReady(false);
+      setLoaderStage("show");
+    }
+  }, [path, loaderStage]);
+
+  // Exit loader once current route's data is ready
   useEffect(() => {
     if (dataReady && loaderStage === "show") {
       setLoaderStage("exiting");
@@ -29,7 +38,7 @@ export default function App() {
 
   const pageContent = (
     <>
-      {path.startsWith("/admin") && <AdminPage />}
+      {path.startsWith("/admin") && <AdminPage onDataReady={() => setDataReady(true)} setLoaderStage={setLoaderStage} />}
       {path.startsWith("/talk-and-projects") && <TalkAndProjectsPage />}
       {path.startsWith("/gallery") && <GalleryPage />}
       {path.startsWith("/event-updates") && <EventUpdatesPage />}
