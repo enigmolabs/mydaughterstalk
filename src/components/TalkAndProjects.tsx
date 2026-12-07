@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PostItem } from "../types";
-import { resolveImageUrl } from "../lib/api";
+import { resolveImageUrl, formatRelativeTime } from "../lib/api";
 
 export function TalkAndProjects({ posts }: { posts: PostItem[] }) {
   const ordered = [...posts].sort((a, b) => (b.published_at || "").localeCompare(a.published_at || ""));
@@ -61,7 +61,7 @@ export function TalkAndProjects({ posts }: { posts: PostItem[] }) {
                   <div>
                     <span className="rounded-full bg-terracotta-soft px-3 py-1 font-ui text-xs text-terracotta-text">{open.category}</span>
                     <h3 className="mt-2 font-heading text-2xl sm:text-3xl text-ink">{open.title}</h3>
-                    {open.published_at && <p className="mt-1 text-xs text-muted">{open.published_at}</p>}
+                    {open.published_at && <p className="mt-1 text-xs text-muted">{formatRelativeTime(open.published_at)}</p>}
                     {open.excerpt && open.excerpt !== open.content && <p className="mt-4 font-sans text-sm text-ink leading-relaxed">{open.excerpt}</p>}
                     <p className="mt-4 whitespace-pre-line leading-relaxed text-ink space-y-3">{open.content || (open.excerpt && !open.content ? open.excerpt : "")}</p>
                   </div>
@@ -74,7 +74,7 @@ export function TalkAndProjects({ posts }: { posts: PostItem[] }) {
               <div className="p-6 sm:p-8 max-h-[85vh] overflow-y-auto">
                 <span className="rounded-full bg-terracotta-soft px-3 py-1 font-ui text-xs text-terracotta-text">{open.category}</span>
                 <h3 className="mt-2 font-heading text-2xl sm:text-3xl text-ink">{open.title}</h3>
-                {open.published_at && <p className="mt-1 text-xs text-muted">{open.published_at}</p>}
+                {open.published_at && <p className="mt-1 text-xs text-muted">{formatRelativeTime(open.published_at)}</p>}
                 {open.excerpt && open.excerpt !== open.content && <p className="mt-4 font-sans text-sm text-ink leading-relaxed">{open.excerpt}</p>}
                 <p className="mt-4 whitespace-pre-line leading-relaxed text-ink">{open.content || (open.excerpt && !open.content ? open.excerpt : "")}</p>
                 <div className="pt-6 mt-6 border-t border-sand flex justify-end">
