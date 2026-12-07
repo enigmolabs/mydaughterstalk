@@ -9,7 +9,10 @@ const BOOTSTRAP_TTL_MS = 300000;
 let bootstrapCache: any = null;
 let bootstrapCacheAt = 0;
 let bootstrapInflight: Promise<any> | null = null;
-function invalidateBootstrap() { bootstrapCache = null; bootstrapCacheAt = 0; }
+let adminBootstrapCache: any = null;
+let adminBootstrapCacheAt = 0;
+let adminBootstrapInflight: Promise<any> | null = null;
+function invalidateBootstrap() { bootstrapCache = null; bootstrapCacheAt = 0; adminBootstrapCache = null; adminBootstrapCacheAt = 0; }
 
 let cachedIp: string | null = null;
 
@@ -298,7 +301,20 @@ export async function getBootstrapData() {
 
 // Admin-only full bootstrap (includes private feedback). Requires the admin password.
 export async function getAdminBootstrap() {
-  return normalizeBootstrap(await call("getAdminBootstrap"));
+  const fresh = Date.now() - adminBootstrapCacheAt < BOOTSTRAP_TTL_MS;
+  if (adminBootstrapCache && fresh) return adminBootstrapCache;
+  if (adminBootstrapInflight) return adminBootstrapInflight;
+  adminBootstrapInflight = (async () => {
+    const result = normalizeBootstrap(await call("getAdminBootstrap"));
+    adminBootstrapCache = result;
+    adminBootstrapCacheAt = Date.now();
+    return result;
+  })();
+  try {
+    return await adminBootstrapInflight;
+  } finally {
+    adminBootstrapInflight = null;
+  }
 }
 
 // A visitor's own feedback threads, addressed by the reference code(s) shown at submit time.

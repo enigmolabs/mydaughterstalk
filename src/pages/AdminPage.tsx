@@ -7,10 +7,16 @@ export function AdminPage({ onDataReady, setLoaderStage }: { onDataReady: () => 
   const [authed, setAuthed] = useState(() => sessionStorage.getItem("mdt_admin_auth") === "1");
   const [password, setPassword] = useState(() => sessionStorage.getItem("mdt_admin_pw") || "");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const [data, setData] = useState<{ settings: DynamicSettings; events: EventItem[]; posts: PostItem[]; registrations: RegistrationItem[]; gallery: GalleryItem[]; feedback: FeedbackItem[]; eventUpdates: any[]; eventAccessCodes: any[] } | null>(null);
 
   useEffect(() => {
-    if (authed) getAdminBootstrap().then((d: any) => { setData(d || data); onDataReady(); }).catch(() => setError("Could not load data. Check the Apps Script URL and deployment access."));
+    if (!authed) return;
+    setLoading(true);
+    getAdminBootstrap()
+      .then((d: any) => { setData(d); })
+      .catch(() => setError("Could not load data. Check the Apps Script URL and deployment access."))
+      .finally(() => { setLoading(false); onDataReady(); });
   }, [authed]);
 
   function login() {
@@ -32,14 +38,27 @@ export function AdminPage({ onDataReady, setLoaderStage }: { onDataReady: () => 
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas">
         <div className="w-full max-w-md rounded-[24px] border border-sand bg-white p-8 shadow-[0_10px_30px_-10px_rgba(45,58,58,0.08)]">
-          <h1 className="font-heading text-2xl text-ink">My Daughter’s Talk<span className="text-plum">.</span></h1>
+          <h1 className="font-heading text-2xl text-ink">My Daughter's Talk<span className="text-plum">.</span></h1>
           <p className="mt-1 font-ui text-sm text-muted">Admin Portal</p>
           <form onSubmit={(e) => { e.preventDefault(); login(); }} className="mt-6 space-y-4">
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-[12px] border border-sand px-4 py-3" placeholder="Password" />
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button className="w-full rounded-full bg-plum py-3 font-ui text-sm text-white">Open Dashboard</button>
           </form>
-          <a href="/" className="mt-4 block text-center font-ui text-xs text-muted">← Back to website</a>
+          <a href="/" className="mt-4 block text-center font-ui text-xs text-muted">&larr; Back to website</a>
+        </div>
+      </div>
+    );
+  }
+  if (loading) {
+    return <div className="min-h-screen bg-canvas flex items-center justify-center"><div className="font-ui text-sm text-muted">Loading admin data&hellip;</div></div>;
+  }
+  if (error) {
+    return (
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <div className="w-full max-w-md rounded-[24px] border border-sand bg-white p-8 text-center">
+          <p className="text-red-600 font-ui">{error}</p>
+          <button onClick={logout} className="mt-4 font-ui text-sm text-plum">Log out &amp; retry</button>
         </div>
       </div>
     );
