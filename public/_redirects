@@ -1,0 +1,3 @@
+# SPA fallback: serve index.html for all unmatched routes so deep links never 404
+# on static hosts (Netlify, Vercel, GitHub Pages, etc.).
+/*    /index.html   200

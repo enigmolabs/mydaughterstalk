@@ -5,7 +5,7 @@ const APPS_URL = import.meta.env.VITE_APPS_SCRIPT_URL as string | undefined;
 const STORE_KEY = "mdt_preview_v2";
 
 // In-memory cache for bootstrap data (avoids repeated slow Apps Script round-trips)
-const BOOTSTRAP_TTL_MS = 30000;
+const BOOTSTRAP_TTL_MS = 300000;
 let bootstrapCache: any = null;
 let bootstrapCacheAt = 0;
 let bootstrapInflight: Promise<any> | null = null;

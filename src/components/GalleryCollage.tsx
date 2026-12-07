@@ -13,7 +13,7 @@ export function GalleryCollage({ items, limit }: { items: GalleryItem[]; limit?:
       <div className="columns-2 sm:columns-3 lg:columns-4 gap-4">
         {list.map((g) => (
           <div key={g.id} className="mb-4 break-inside-avoid rounded-[20px] overflow-hidden border border-sand bg-white shadow-[0_10px_30px_-10px_rgba(45,58,58,0.08)] cursor-pointer" onClick={() => setOpen(g)}>
-            <img src={resolveImageUrl(g.image_url) || FALLBACK} alt={g.caption} className="w-full h-auto object-cover block" onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK; }} />
+            <img src={resolveImageUrl(g.image_url) || FALLBACK} alt={g.caption} className="w-full h-auto object-cover block" loading="lazy" onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK; }} />
           </div>
         ))}
       </div>
