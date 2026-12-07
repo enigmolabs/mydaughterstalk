@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PostItem } from "../../types";
-import { uploadImage, createPost, resolveImageUrl } from "../../lib/api";
+import { uploadImage, createPost, deletePost, resolveImageUrl } from "../../lib/api";
 import { ImageDropzone } from "./ImageDropzone";
 
 export function PostsTab({ posts, password, onRefresh }: { posts: PostItem[]; password: string; onRefresh: () => void }) {
@@ -12,6 +12,7 @@ export function PostsTab({ posts, password, onRefresh }: { posts: PostItem[]; pa
   const [fileName, setFileName] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
   async function publish() {
     if (busy || !title.trim()) return;
@@ -22,6 +23,19 @@ export function PostsTab({ posts, password, onRefresh }: { posts: PostItem[]; pa
       setDone("Post published!");
       onRefresh();
     } finally { setBusy(false); }
+  };
+
+  async function removePost(id: string) {
+    if (busy) return;
+    setDeleteConfirm(id);
+    setDone(null);
+    try {
+      await deletePost(id);
+      setDone("Post deleted!");
+      onRefresh();
+    } finally {
+      setDeleteConfirm(null);
+    }
   }
 
   return (
@@ -62,10 +76,22 @@ export function PostsTab({ posts, password, onRefresh }: { posts: PostItem[]; pa
       <div className="space-y-3">
         <h3 className="font-heading text-lg text-ink">Published Posts</h3>
         {posts.map((p) => (
-          <div key={p.id} className="rounded-[16px] border border-sand bg-white p-4">
-            <span className="font-ui text-xs text-terracotta-text">{p.category}</span>
-            <p className="font-ui text-sm text-ink">{p.title}</p>
-            <p className="font-sans text-xs text-muted">{p.excerpt}</p>
+          <div key={p.id} className="rounded-[16px] border border-sand bg-white p-4 flex items-center justify-between gap-3">
+            <div>
+              <span className="font-ui text-xs text-terracotta-text">{p.category}</span>
+              <p className="font-ui text-sm text-ink">{p.title}</p>
+              <p className="font-sans text-xs text-muted">{p.excerpt}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              {deleteConfirm === p.id ? (
+                <>
+                  <button onClick={() => removePost(p.id)} className="rounded-full bg-red-600 px-3 py-1.5 text-xs text-white">Delete</button>
+                  <button onClick={() => setDeleteConfirm(null)} className="rounded-full border border-sand px-3 py-1.5 text-xs text-muted">Cancel</button>
+                </>
+              ) : (
+                <button onClick={() => setDeleteConfirm(p.id)} className="rounded-full border border-sand px-3 py-1.5 text-xs text-muted hover:bg-terracotta-soft">Delete</button>
+              )}
+            </div>
           </div>
         ))}
       </div>

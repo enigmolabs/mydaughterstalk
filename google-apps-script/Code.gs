@@ -183,6 +183,7 @@ function doPost(e) {
       case "deleteEventUpdate": return json(deleteEventUpdate(payload));
       case "createEventAccessCode": return json(createEventAccessCode(payload));
       case "deleteEventAccessCode": return json(deleteEventAccessCode(payload));
+      case "deletePost": return json(deletePost(payload));
       case "uploadImage": return json(uploadImage(payload));
       default: return json({ ok: false, error: "Unknown action" });
     }
@@ -367,7 +368,13 @@ function createEventAccessCode(p) {
 }
 
 function deleteEventAccessCode(p) {
-  writeRows("EventAccessCodes", readRows("EventAccessCodes").filter((x) => x.id !== p.id));
+  writeRows("EventAccessCodes", readRows("EventAccessCodes").filter((c) => c.id !== p.id));
+  return { ok: true };
+}
+
+function deletePost(p) {
+  const rows = readRows("Posts");
+  writeRows("Posts", rows.filter((x) => x.id === p.id));
   return { ok: true };
 }
 

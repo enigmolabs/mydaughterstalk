@@ -260,6 +260,7 @@ async function call(action: string, payload?: unknown) {
     } finally {
       clearTimeout(timer);
     }
+    if (res.type === "opaque") return { ok: true };
     if (!res.ok) throw new Error(`Apps Script "${action}" failed with HTTP ${res.status}`);
     return await res.json();
   } catch (err) {
@@ -371,6 +372,7 @@ export async function deleteEvent(id: string) { return call("deleteEvent", { id 
 export async function deleteEventUpdate(id: string) { return call("deleteEventUpdate", { id }); }
 export async function createEventAccessCode(payload: unknown) { return call("createEventAccessCode", payload); }
 export async function deleteEventAccessCode(id: string) { return call("deleteEventAccessCode", { id }) ?? { success: true }; }
+export async function deletePost(id: string) { return call("deletePost", { id }) ?? { success: true }; }
 
 function compressImageToDataUrl(file: File, maxWidth = 1000, quality = 0.7): Promise<string> {
   return new Promise((resolve, reject) => {
