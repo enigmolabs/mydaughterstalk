@@ -260,6 +260,7 @@ async function call(action: string, payload?: unknown) {
     } finally {
       clearTimeout(timer);
     }
+    if (!res.ok) throw new Error(`Apps Script "${action}" failed with HTTP ${res.status}`);
     return await res.json();
   } catch (err) {
     console.warn(`Apps Script call "${action}" failed; using local fallback.`, err);

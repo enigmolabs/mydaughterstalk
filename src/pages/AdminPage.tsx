@@ -3,21 +3,32 @@ import { getAdminBootstrap } from "../lib/api";
 import type { DynamicSettings, EventItem, PostItem, RegistrationItem, GalleryItem, FeedbackItem } from "../types";
 import { AdminDashboard } from "../components/admin/AdminDashboard";
 
+type BootstrapData = { settings: DynamicSettings; events: EventItem[]; posts: PostItem[]; registrations: RegistrationItem[]; gallery: GalleryItem[]; feedback: FeedbackItem[]; eventUpdates: any[]; eventAccessCodes: any[] };
+
 export function AdminPage({ onDataReady, setLoaderStage }: { onDataReady: () => void; setLoaderStage: (stage: "show" | "exiting" | "gone") => void }) {
   const [authed, setAuthed] = useState(() => sessionStorage.getItem("mdt_admin_auth") === "1");
   const [password, setPassword] = useState(() => sessionStorage.getItem("mdt_admin_pw") || "");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<{ settings: DynamicSettings; events: EventItem[]; posts: PostItem[]; registrations: RegistrationItem[]; gallery: GalleryItem[]; feedback: FeedbackItem[]; eventUpdates: any[]; eventAccessCodes: any[] } | null>(null);
+  const [data, setData] = useState<BootstrapData | null>(null);
+
+  // Always resolve the shell loader: unauthenticated visitors see the login
+  // screen immediately instead of a spinner that never exits.
+  useEffect(() => {
+    if (!authed) onDataReady();
+  }, [authed, onDataReady]);
 
   useEffect(() => {
     if (!authed) return;
+    let cancelled = false;
     setLoading(true);
+    setError("");
     getAdminBootstrap()
-      .then((d: any) => { setData(d); })
-      .catch(() => setError("Could not load data. Check the Apps Script URL and deployment access."))
-      .finally(() => { setLoading(false); onDataReady(); });
-  }, [authed]);
+      .then((d: BootstrapData) => { if (!cancelled) setData(d); })
+      .catch(() => { if (!cancelled) setError("Could not load admin data. Check the Apps Script URL and deployment access."); })
+      .finally(() => { if (!cancelled) { setLoading(false); onDataReady(); } });
+    return () => { cancelled = true; };
+  }, [authed, onDataReady]);
 
   function login() {
     const expected = import.meta.env.VITE_ADMIN_PASSWORD || "mdt-admin-2025";

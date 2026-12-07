@@ -16,8 +16,16 @@ export function AdminDashboard({ data, password, onLogout, setLoaderStage }: { d
   const [d, setD] = useState(data);
   const refresh = async () => {
     setLoaderStage("show");
-    const nd = await getAdminBootstrap();
-    if (nd) { setD(nd as Data); setLoaderStage("exiting"); window.setTimeout(() => setLoaderStage("gone"), 500); }
+    try {
+      const nd = await getAdminBootstrap();
+      if (nd) setD(nd as Data);
+    } catch {
+      // Keep current data on failure; the shell loader still exits below so
+      // the dashboard never spins forever on a backend error.
+    } finally {
+      setLoaderStage("exiting");
+      window.setTimeout(() => setLoaderStage("gone"), 500);
+    }
   };
   const pending = d.registrations.filter((r) => r.status === "PENDING").length;
   const tabs = [
