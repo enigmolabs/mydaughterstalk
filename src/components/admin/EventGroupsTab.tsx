@@ -31,6 +31,7 @@ export function EventGroupsTab({ events, registrations, updates, accessCodes, pa
     finally { setBusy(null); }
   }
   function genCode() {
+    if (evCodes.some((c: any) => c.active)) return;
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     let out = "";
     for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
@@ -38,8 +39,17 @@ export function EventGroupsTab({ events, registrations, updates, accessCodes, pa
   }
   async function addCode() {
     if (busy || !codeValue.trim()) return; setBusy("addCode");
-    try { await createEventAccessCode({ eventId: selected, code: codeValue.trim().toUpperCase(), label: codeLabel, password }); setCodeValue(""); setCodeLabel(""); setDone("Access code added!"); onRefresh(); }
-    finally { setBusy(null); }
+    try {
+      const existingActive = evCodes.find((c: any) => c.active);
+      if (existingActive) {
+        setCodeValue(existingActive.code);
+        setCodeLabel(existingActive.label || "");
+        setDone("Access code already exists for this event!");
+        onRefresh();
+        return;
+      }
+      await createEventAccessCode({ eventId: selected, code: codeValue.trim().toUpperCase(), label: codeLabel, password }); setCodeValue(""); setCodeLabel(""); setDone("Access code added!"); onRefresh();
+    } finally { setBusy(null); }
   }
   async function delCode(id: string) {
     if (busy) return; setBusy("delCode");
@@ -83,7 +93,7 @@ export function EventGroupsTab({ events, registrations, updates, accessCodes, pa
         </div>
         {evCodes.length > 0 ? (
           <div className="space-y-2">
-            {evCodes.map(c => (
+            {evCodes.filter((c: any) => c.active).slice(0, 1).map(c => (
               <div key={c.id} className="flex items-center justify-between rounded-[12px] border border-sand bg-cream px-4 py-2">
                 <span className="font-ui text-sm tracking-widest">{c.code} <span className="text-xs text-muted">{c.label}</span></span>
                 <button onClick={() => delCode(c.id)} disabled={!!busy} className="text-xs text-plum disabled:opacity-60">Delete</button>
