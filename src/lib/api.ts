@@ -331,12 +331,12 @@ export async function submitFeedback(payload: unknown) {
   }
   return res ?? { ok: true, success: true };
 }
-export async function updateFeedbackStatus(id: string, status: string) { return call("updateFeedbackStatus", { id, status }) ?? { success: true }; }
-export async function replyToFeedback(id: string, reply: string) { return call("replyToFeedback", { id, reply }) ?? { success: true }; }
-export async function createEventUpdate(payload: unknown) { return call("createEventUpdate", payload) ?? { success: true }; }
-export async function deleteEvent(id: string) { return call("deleteEvent", { id }) ?? { success: true }; }
-export async function deleteEventUpdate(id: string) { return call("deleteEventUpdate", { id }) ?? { success: true }; }
-export async function createEventAccessCode(payload: unknown) { return call("createEventAccessCode", payload) ?? { success: true }; }
+export async function updateFeedbackStatus(id: string, status: string) { return call("updateFeedbackStatus", { id, status }); }
+export async function replyToFeedback(id: string, reply: string) { return call("replyToFeedback", { id, reply }); }
+export async function createEventUpdate(payload: unknown) { return call("createEventUpdate", payload); }
+export async function deleteEvent(id: string) { return call("deleteEvent", { id }); }
+export async function deleteEventUpdate(id: string) { return call("deleteEventUpdate", { id }); }
+export async function createEventAccessCode(payload: unknown) { return call("createEventAccessCode", payload); }
 export async function deleteEventAccessCode(id: string) { return call("deleteEventAccessCode", { id }) ?? { success: true }; }
 
 function compressImageToDataUrl(file: File, maxWidth = 1000, quality = 0.7): Promise<string> {

@@ -22,19 +22,25 @@ export function FeedbackTab({ feedback, onRefresh }: { feedback: FeedbackItem[];
     if (busy) return;
     setBusy(id);
     try {
-      await updateFeedbackStatus(id, status);
+      const res = await updateFeedbackStatus(id, status);
+      if (!res) throw new Error("Failed to update status");
       setDone(status === "PUBLISHED" ? "Published on site!" : status === "RESOLVED" ? "Marked as addressed." : "Hidden from site.");
       onRefresh?.();
+    } catch (e) {
+      setDone((e as Error).message || "Failed to update");
     } finally { setBusy(null); }
   }
   async function sendReply(id: string) {
     if (replying) return;
     setReplying(true);
     try {
-      await replyToFeedback(id, replyText);
+      const res = await replyToFeedback(id, replyText);
+      if (!res) throw new Error("Failed to send reply");
       setReplySentId(id); setReplyId(null); setReplyText("");
       onRefresh?.();
       setTimeout(() => setReplySentId(null), 4000);
+    } catch (e) {
+      setDone((e as Error).message || "Failed to send reply");
     } finally {
       setReplying(false);
     }
