@@ -18,14 +18,14 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  // Reset loader when navigating to a route that needs fresh data (home or admin)
+  // Reset loader when navigating INTO a data route (home or admin)
   useEffect(() => {
     const isDataRoute = path === "" || path === "/" || path.startsWith("/admin");
     if (isDataRoute && loaderStage === "gone") {
       setDataReady(false);
       setLoaderStage("show");
     }
-  }, [path, loaderStage]);
+  }, [path]); // only run on path change, not loaderStage
 
   // Exit loader once current route's data is ready
   useEffect(() => {
