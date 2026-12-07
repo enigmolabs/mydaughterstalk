@@ -2,52 +2,34 @@ import { useEffect, useState } from "react";
 import "./PageLoader.css";
 
 interface PageLoaderProps {
-  onFinish?: () => void;
+  exiting: boolean;
+  onExited: () => void;
 }
 
-export function PageLoader({ onFinish }: PageLoaderProps) {
-  const [visible, setVisible] = useState(true);
+export function PageLoader({ exiting, onExited }: PageLoaderProps) {
   const [leaving, setLeaving] = useState(false);
+  const mountTime = performance.now();
 
   useEffect(() => {
-    const mountTime = performance.now();
-    let loadListener: (() => void) | null = null;
-    let readyTimer: ReturnType<typeof setTimeout> | null = null;
-    let unmountTimer: ReturnType<typeof setTimeout> | null = null;
+    if (!exiting || leaving) return;
 
-    const beginExit = () => {
+    const startExit = () => {
       setLeaving(true);
-      unmountTimer = window.setTimeout(() => {
-        setVisible(false);
-        onFinish?.();
-      }, 500);
+      const timer = window.setTimeout(onExited, 500);
+      return () => window.clearTimeout(timer);
     };
 
-    const scheduleExit = () => {
-      const elapsed = performance.now() - mountTime;
-      const remaining = Math.max(0, 900 - elapsed);
-      readyTimer = window.setTimeout(beginExit, remaining);
-    };
+    const elapsed = performance.now() - mountTime;
+    const remaining = Math.max(0, 900 - elapsed);
+    const timer = window.setTimeout(startExit, remaining);
+    return () => window.clearTimeout(timer);
+  }, [exiting, leaving, onExited, mountTime]);
 
-    if (document.readyState === "complete") {
-      scheduleExit();
-    } else {
-      loadListener = () => scheduleExit();
-      window.addEventListener("load", loadListener);
-    }
-
-    return () => {
-      if (loadListener) window.removeEventListener("load", loadListener);
-      if (readyTimer) clearTimeout(readyTimer);
-      if (unmountTimer) clearTimeout(unmountTimer);
-    };
-  }, [onFinish]);
-
-  if (!visible) return null;
+  const isExiting = exiting || leaving;
 
   return (
     <div
-      className={`page-loader${leaving ? " leaving" : ""}`}
+      className={`page-loader${isExiting ? " leaving" : ""}`}
       role="status"
       aria-live="polite"
       aria-label="Loading My Daughter's Talk"

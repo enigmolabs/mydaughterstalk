@@ -14,7 +14,7 @@ import { Footer } from "../components/Footer";
 import { EnigmoDock } from "../components/EnigmoDock";
 import { RegistrationModal } from "../components/RegistrationModal";
 
-export function HomePage() {
+export function HomePage({ onDataReady }: { onDataReady: () => void }) {
   const [settings, setSettings] = useState<DynamicSettings | null>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [posts, setPosts] = useState<PostItem[]>([]);
@@ -26,11 +26,17 @@ export function HomePage() {
 
   useEffect(() => {
     getBootstrapData().then((d: any) => {
-      setSettings(d.settings); setEvents(d.events); setPosts(d.posts); setGallery(d.gallery || []); setFeedback(d.feedback || []); setLoading(false);
+      setSettings(d.settings);
+      setEvents(d.events);
+      setPosts(d.posts);
+      setGallery(d.gallery || []);
+      setFeedback(d.feedback || []);
+      setLoading(false);
+      onDataReady();
     });
-  }, []);
+  }, [onDataReady]);
 
-  if (loading || !settings) return <div className="min-h-screen bg-canvas" />;
+  if (loading || !settings) return null;
 
   return (
     <div className="overflow-x-clip">
