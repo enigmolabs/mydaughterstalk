@@ -205,13 +205,14 @@ async function call(action: string, payload?: unknown) {
   }
   try {
     const isBootstrap = action === "getBootstrapData";
+    const isAdminBootstrap = action === "getAdminBootstrap";
     const isMyFeedback = action === "getMyFeedback";
     const isSubmitFeedback = action === "submitFeedback";
     const isReplyFeedback = action === "replyToFeedback";
     let url = APPS_URL;
     let opts: RequestInit;
-    if (isBootstrap) {
-      url = APPS_URL + "?action=bootstrap";
+    if (isBootstrap || isAdminBootstrap) {
+      url = APPS_URL + "?action=" + (isAdminBootstrap ? "getAdminBootstrap" : "bootstrap");
       opts = { method: "GET" };
     } else if (isMyFeedback) {
       const code = (payload as { code?: string })?.code || "";
