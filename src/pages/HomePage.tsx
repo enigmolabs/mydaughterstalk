@@ -30,20 +30,7 @@ export function HomePage() {
     });
   }, []);
 
-  if (loading || !settings) return (
-    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center">
-      <div className="flex flex-col items-center gap-6">
-        <div className="w-20 h-1 bg-sand rounded-full animate-pulse" />
-        <div className="w-48 h-8 bg-sand rounded-lg animate-pulse" />
-        <div className="space-y-2 w-full max-w-xs">
-          <div className="h-4 bg-sand rounded animate-pulse" />
-          <div className="h-3 bg-sand rounded w-3/4 animate-pulse" />
-          <div className="h-4 bg-sand rounded animate-pulse" />
-          <div className="h-3 bg-sand rounded w-1/2 animate-pulse" />
-        </div>
-      </div>
-    </div>
-  );
+  if (loading || !settings) return <div className="min-h-screen bg-canvas" />;
 
   return (
     <div className="overflow-x-clip">
