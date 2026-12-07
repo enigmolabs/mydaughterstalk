@@ -41,7 +41,7 @@ function venueFor(event: EventItem): string {
   return `The session will be held at ${event.location}. Please arrive 10–15 minutes early to settle in and check in at the reception desk on arrival. For directions or questions, reach us on WhatsApp or by phone.`;
 }
 
-export function EventUpdatesPage() {
+export function EventUpdatesPage({ onDataReady }: { onDataReady: () => void }) {
   const [path, setPath] = useState(window.location.hash.replace("#", "") || "/");
   useEffect(() => {
     const onHash = () => setPath(window.location.hash.replace("#", "") || "/");
@@ -63,7 +63,7 @@ export function EventUpdatesPage() {
   const storageVerified = id ? !!(sessionStorage.getItem(key) || localStorage.getItem(key)) : false;
 
   useEffect(() => {
-    if (!id) { setLoading(false); return; }
+    if (!id) { setLoading(false); onDataReady(); return; }
     getBootstrapData().then((d: any) => {
       setData(d);
       const found = (d.events || []).find((e: EventItem) => e.id === id) || null;
@@ -71,8 +71,9 @@ export function EventUpdatesPage() {
       setUpdates((d.eventUpdates || []).filter((u: any) => (u.eventId || u.event_id) === id));
       setCodes((d.eventAccessCodes || []).filter((c: any) => (c.eventId || c.event_id) === id));
       setLoading(false);
+      onDataReady();
     });
-  }, [id]);
+  }, [id, onDataReady]);
 
   if (loading || !id) return <div className="min-h-screen bg-canvas" />;
   if (!event) {

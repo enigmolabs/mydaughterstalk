@@ -20,7 +20,7 @@ export default function App() {
 
   // Reset loader when navigating INTO a data route (home or admin)
   useEffect(() => {
-    const isDataRoute = path === "" || path === "/" || path.startsWith("/admin");
+    const isDataRoute = path === "" || path === "/" || path.startsWith("/admin") || path.startsWith("/event-updates");
     if (isDataRoute && loaderStage === "gone") {
       setDataReady(false);
       setLoaderStage("show");
@@ -41,7 +41,7 @@ export default function App() {
       {path.startsWith("/admin") && <AdminPage onDataReady={() => setDataReady(true)} setLoaderStage={setLoaderStage} />}
       {path.startsWith("/talk-and-projects") && <TalkAndProjectsPage />}
       {path.startsWith("/gallery") && <GalleryPage />}
-      {path.startsWith("/event-updates") && <EventUpdatesPage />}
+      {path.startsWith("/event-updates") && <EventUpdatesPage onDataReady={() => setDataReady(true)} />}
       {path.startsWith("/events") && <EventsPage />}
       {!path.startsWith("/admin") &&
         !path.startsWith("/talk-and-projects") &&
